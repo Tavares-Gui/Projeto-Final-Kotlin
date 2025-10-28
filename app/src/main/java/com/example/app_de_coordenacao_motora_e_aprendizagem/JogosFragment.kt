@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.Toast
+import androidx.fragment.app.commit
 
 class JogosFragment : Fragment() {
 
@@ -20,7 +21,10 @@ class JogosFragment : Fragment() {
         val btnJogo2 = view.findViewById<Button>(R.id.btnJogo2)
 
         btnJogo1.setOnClickListener {
-            Toast.makeText(requireContext(), "Jogo 1 em desenvolvimento!", Toast.LENGTH_SHORT).show()
+            parentFragmentManager.commit {
+                replace(R.id.fragmentContainerView, Jogo1Fragment())
+                addToBackStack(null)
+            }
         }
 
         btnJogo2.setOnClickListener {

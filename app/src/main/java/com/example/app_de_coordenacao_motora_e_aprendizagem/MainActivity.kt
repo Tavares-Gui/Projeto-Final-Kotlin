@@ -28,8 +28,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun replaceFragment(fragment: Fragment) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, fragment)
+        supportFragmentManager
+            .beginTransaction()
+            .replace(R.id.fragmentContainerView, Jogo1Fragment())
             .commit()
     }
 }

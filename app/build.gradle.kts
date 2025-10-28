@@ -65,7 +65,7 @@ dependencies {
     implementation("androidx.fragment:fragment-ktx:1.6.2")
 
     // --- Material Design ---
-    implementation("com.google.android.material:material:1.11.0")
+    implementation("com.google.android.material:material:1.12.0")
 
     // --- ViewBinding / UI XML ---
     implementation("androidx.activity:activity-ktx:1.9.0")
