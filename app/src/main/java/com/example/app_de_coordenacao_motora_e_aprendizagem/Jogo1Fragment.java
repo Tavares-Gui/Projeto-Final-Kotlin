@@ -1,5 +1,8 @@
 package com.example.app_de_coordenacao_motora_e_aprendizagem;
 
+import android.app.AlertDialog;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -13,6 +16,10 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class Jogo1Fragment extends Fragment {
 
@@ -32,6 +39,8 @@ public class Jogo1Fragment extends Fragment {
     private int indiceAtual = 0;
     private int pontuacao = 0;
 
+    private String nomeJogador = "";
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -43,11 +52,55 @@ public class Jogo1Fragment extends Fragment {
         txtResultado = view.findViewById(R.id.txtResultado);
         Button btnVerificar = view.findViewById(R.id.btnVerificar);
 
-        mostrarCorAtual();
-
         btnVerificar.setOnClickListener(v -> verificarResposta());
 
+        pedirNomeJogador();
+
         return view;
+    }
+
+    private void pedirNomeJogador() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
+        builder.setTitle("Digite seu nome:");
+
+        final EditText input = new EditText(getContext());
+        input.setHint("Seu nome");
+        builder.setView(input);
+
+        builder.setPositiveButton("OK", (dialog, which) -> {
+            nomeJogador = input.getText().toString().trim();
+
+            if (nomeJogador.isEmpty()) {
+                Toast.makeText(getContext(), "Você precisa digitar um nome!", Toast.LENGTH_SHORT).show();
+                pedirNomeJogador();
+            } else {
+                embaralharCores();
+                mostrarCorAtual();
+            }
+        });
+
+        builder.setCancelable(false);
+        builder.show();
+    }
+
+    private void embaralharCores() {
+        List<Integer> indices = new ArrayList<>();
+        for (int i = 0; i < coresNomes.length; i++) {
+            indices.add(i);
+        }
+        Collections.shuffle(indices);
+
+        String[] coresNomesEmbaralhadas = new String[coresNomes.length];
+        int[] coresValoresEmbaralhados = new int[coresValores.length];
+
+        for (int i = 0; i < indices.size(); i++) {
+            int idx = indices.get(i);
+            coresNomesEmbaralhadas[i] = coresNomes[idx];
+            coresValoresEmbaralhados[i] = coresValores[idx];
+        }
+
+        System.arraycopy(coresNomesEmbaralhadas, 0, coresNomes, 0, coresNomes.length);
+        System.arraycopy(coresValoresEmbaralhados, 0, coresValores, 0, coresValores.length);
     }
 
     private void mostrarCorAtual() {
@@ -77,24 +130,38 @@ public class Jogo1Fragment extends Fragment {
 
         indiceAtual++;
 
-        // Verifica se acabou o jogo
         if (indiceAtual < coresNomes.length) {
-            // Mostra próxima cor com pequeno atraso para o jogador ver o resultado
-            quadradoCor.postDelayed(this::mostrarCorAtual, 800);
+            quadradoCor.postDelayed(this::mostrarCorAtual, 1000);
         } else {
             encerrarJogo();
         }
     }
 
     private void encerrarJogo() {
-        Toast.makeText(getContext(), "Fim do jogo! Pontuação: " + pontuacao + "/" + coresNomes.length, Toast.LENGTH_LONG).show();
+        Context ctx = requireContext();
+        SharedPreferences prefs = ctx.getSharedPreferences("PontuacoesJogo1", Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = prefs.edit();
 
-        // Volta para a tela inicial (JogosFragment)
-        if (getActivity() != null) {
-            getActivity().getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.fragment_container, new JogosFragment())
-                    .commit();
+        int tentativa = 1;
+        for (String chave : prefs.getAll().keySet()) {
+            if (chave.startsWith(nomeJogador + "_")) {
+                tentativa++;
+            }
         }
+
+        String chave = nomeJogador + "_" + tentativa;
+        editor.putInt(chave, pontuacao);
+        editor.apply();
+
+        Toast.makeText(ctx, "🎉 Fim do jogo! Pontuação salva: " + pontuacao, Toast.LENGTH_LONG).show();
+
+        quadradoCor.postDelayed(() -> {
+            if (getActivity() != null) {
+                getActivity().getSupportFragmentManager()
+                        .beginTransaction()
+                        .replace(R.id.fragment_container, new JogosFragment())
+                        .commit();
+            }
+        }, 2000);
     }
 }
